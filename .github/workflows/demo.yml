@@ -1,0 +1,43 @@
+name: demo-report
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  audit-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Tests
+        run: pytest -q
+
+      - name: Run demo audit (markdown)
+        run: cost-auditor audit --demo --report md -o reports/demo-report.md
+
+      - name: Run demo audit (html)
+        run: cost-auditor audit --demo --report html -o reports/demo-report.html
+
+      - name: Commit refreshed demo report
+        run: |
+          git config user.name "cost-auditor-bot"
+          git config user.email "actions@github.com"
+          git add reports/demo-report.md reports/demo-report.html
+          git diff --cached --quiet || git commit -m "chore: refresh demo report [skip ci]"
+          git push
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-report
+          path: reports/
