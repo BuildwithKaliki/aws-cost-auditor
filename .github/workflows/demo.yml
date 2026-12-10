@@ -29,14 +29,6 @@ jobs:
       - name: Run demo audit (html)
         run: cost-auditor audit --demo --report html -o reports/demo-report.html
 
-      - name: Commit refreshed demo report
-        run: |
-          git config user.name "cost-auditor-bot"
-          git config user.email "actions@github.com"
-          git add reports/demo-report.md reports/demo-report.html
-          git diff --cached --quiet || git commit -m "chore: refresh demo report [skip ci]"
-          git push
-
       - uses: actions/upload-artifact@v4
         with:
           name: demo-report
